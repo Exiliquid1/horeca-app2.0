@@ -317,30 +317,72 @@ if tab2 is not None:
                 
                 # --- PERSONEELSBEHEER (Altijd zichtbaar op hoofdpagina management) ---
                 st.divider()
-                st.subheader("👥 Personeelsaccounts")
-                with st.expander("➕ Nieuwe medewerker toevoegen"):
-                    col1, col2 = st.columns(2)
-                    n_naam = col1.text_input("Naam medewerker")
-                    n_code = col2.text_input("Login Code (Pincode)", type="password")
-                    n_rol = st.selectbox("Rechten", ["personeel", "manager"])
-                    
-                    if st.button("Account Aanmaken"):
-                        if n_naam and n_code:
+                # --- PERSONEELSBEHEER SECTIE ---
+                st.subheader("👥 Personeelsbeheer")
+
+                    # 1. INITIALISATIE: Zorg dat we een 'bewerk-modus' hebben
+                if 'edit_user' not in st.session_state:
+                        st.session_state['edit_user'] = None
+
+                    # 2. HET FORMULIER (Wisselt tussen Aanmaken en Bewerken)
+                with st.container(border=True):
+                    if st.session_state['edit_user']:
+                        st.write(f"📝 **Account bewerken: {st.session_state['edit_user']}**")
+                        # Vul de velden vooraf in met de huidige data
+                        huidige_data = gebruikers[st.session_state['edit_user']]
+                        n_naam = st.text_input("Naam medewerker", value=st.session_state['edit_user'])
+                        n_code = st.text_input("Nieuw Wachtwoord / Pincode", value=huidige_data['wachtwoord'], type="password")
+                        n_rol = st.selectbox("Rechten", ["personeel", "manager"], index=0 if huidige_data['rol'] == "personeel" else 1)
+                            
+                        c_save, c_cancel = st.columns(2)
+                        if c_save.button("Wijzigingen Opslaan", use_container_width=True, type="primary"):
+                            # Als de naam is veranderd, verwijder de oude sleutel
+                            if n_naam != st.session_state['edit_user']:
+                                del gebruikers[st.session_state['edit_user']]
+                                
                             gebruikers[n_naam] = {"wachtwoord": n_code, "rol": n_rol}
                             sla_op_json('gebruikers_data.json', gebruikers)
-                            st.success(f"Account voor {n_naam} aangemaakt!")
+                            st.session_state['edit_user'] = None
+                            st.success("Account bijgewerkt!")
                             st.rerun()
-                
-                st.write("### Huidig Team")
-                for naam, info in gebruikers.items():
-                    cx1, cx2, cx3 = st.columns([2, 2, 1])
-                    cx1.write(f"**{naam}**")
-                    cx2.write(f"Rol: {info['rol']}")
-                    if naam != "admin":
-                        if cx3.button("🗑️", key=f"del_{naam}"):
-                            del gebruikers[naam]
-                            sla_op_json('gebruikers_data.json', gebruikers)
+                                
+                        if c_cancel.button("Annuleren", use_container_width=True):
+                            st.session_state['edit_user'] = None
                             st.rerun()
+                    else:
+                        st.write("➕ **Nieuwe medewerker toevoegen**")
+                        col1, col2 = st.columns(2)
+                        n_naam = col1.text_input("Naam medewerker")
+                        n_code = col2.text_input("Login Code (Pincode)", type="password")
+                        n_rol = st.selectbox("Rechten", ["personeel", "manager"])
+                            
+                        if st.button("Account Aanmaken", use_container_width=True):
+                            if n_naam and n_code:
+                                gebruikers[n_naam] = {"wachtwoord": n_code, "rol": n_rol}
+                                sla_op_json('gebruikers_data.json', gebruikers)
+                                st.success(f"Account voor {n_naam} aangemaakt!")
+                                st.rerun()
+
+                    st.divider()
+
+                    # 3. OVERZICHT VAN TEAM MET BEWERK-KNOP
+                    st.write("### Huidig Team")
+                    for naam, info in gebruikers.items():
+                        c1, c2, c3, c4 = st.columns([2, 2, 1, 1])
+                        c1.write(f"**{naam}**")
+                        c2.write(f"Rol: `{info['rol']}`")
+                        
+                        # Bewerk-knop
+                        if c3.button("✏️", key=f"edit_{naam}"):
+                            st.session_state['edit_user'] = naam
+                            st.rerun()
+                            
+                        # Verwijder-knop (beveiligd voor admin)
+                        if naam != "admin":
+                            if c4.button("🗑️", key=f"del_{naam}"):
+                                del gebruikers[naam]
+                                sla_op_json('gebruikers_data.json', gebruikers)
+                                st.rerun()
 
             else:
                 # Als er een module gekozen is, toon terugknop
