@@ -1,0 +1,10 @@
+{
+    "admin": {
+        "wachtwoord": "admin123",
+        "rol": "manager"
+    },
+    "Domi": {
+        "wachtwoord": "2407",
+        "rol": "personeel"
+    }
+}

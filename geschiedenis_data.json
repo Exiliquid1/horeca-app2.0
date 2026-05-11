@@ -1,0 +1,29 @@
+[
+    {
+        "datum": "11-05-2026 22:53",
+        "tafel": "1",
+        "totaal": 2.75,
+        "items": {
+            "Pintje": 1
+        },
+        "bediende": "admin"
+    },
+    {
+        "datum": "11-05-2026 22:53",
+        "tafel": "1",
+        "totaal": 6.5,
+        "items": {
+            "Spaghetti": 1
+        },
+        "bediende": "Domi"
+    },
+    {
+        "datum": "11-05-2026 23:01",
+        "tafel": "4",
+        "totaal": 1.5,
+        "items": {
+            "Water": 1
+        },
+        "bediende": "admin"
+    }
+]

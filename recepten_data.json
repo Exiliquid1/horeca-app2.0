@@ -1,0 +1,27 @@
+{
+    "Pintje": {
+        "prijs": 2.75,
+        "ingredi\u00ebnten": {
+            "Bier": 1
+        }
+    },
+    "Spaghetti": {
+        "prijs": 6.5,
+        "ingredi\u00ebnten": {
+            "Pasta": 100,
+            "Saus": 60
+        }
+    },
+    "Water": {
+        "prijs": 1.5,
+        "ingredi\u00ebnten": {
+            "Water": 1
+        }
+    },
+    "cola": {
+        "prijs": 2.5,
+        "ingredi\u00ebnten": {
+            "Cola": 1
+        }
+    }
+}
